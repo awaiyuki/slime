@@ -75,3 +75,7 @@ cmake --build build --config Release
 - Fluid simulation uses a fixed `60 Hz` time step.
 - The simulation can process up to four catch-up steps per rendered frame.
 - The Marching Cubes surface is rebuilt every three simulation steps (`20 Hz`).
+
+## Acknowledgements
+
+AI assistance was utilized for simulation and rendering debugging, performance optimization, and porting the simulation backend to Apple Metal.
