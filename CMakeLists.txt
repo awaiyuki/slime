@@ -79,3 +79,18 @@ foreach(SHADER ${SHADER_FILES})
             $<TARGET_FILE_DIR:${PROJECT_NAME}>/shaders/
   )
 endforeach()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(slime_surface_test
+      tests/portable_marching_cubes_test.cpp
+      slime/renderer/portable_marching_cubes.cpp
+  )
+  target_include_directories(slime_surface_test PRIVATE ${CMAKE_SOURCE_DIR})
+  target_link_libraries(slime_surface_test PRIVATE glm::glm)
+  set_target_properties(slime_surface_test PROPERTIES
+      CXX_STANDARD 17
+      CXX_STANDARD_REQUIRED ON
+  )
+  add_test(NAME closed_fluid_surface COMMAND slime_surface_test)
+endif()

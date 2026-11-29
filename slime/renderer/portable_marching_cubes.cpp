@@ -125,8 +125,13 @@ void PortableMarchingCubes::rebuild(
           std::array<glm::vec3, 3> trianglePositions;
           for (int vertex = 0; vertex < 3; ++vertex) {
             const int edge = edges[triangle + vertex];
-            const int cornerA = MarchingCubesTables::cornerIndexFromEdge[edge][0];
-            const int cornerB = MarchingCubesTables::cornerIndexFromEdge[edge][1];
+            int cornerA = MarchingCubesTables::cornerIndexFromEdge[edge][0];
+            int cornerB = MarchingCubesTables::cornerIndexFromEdge[edge][1];
+            // Adjacent cells must interpolate a shared edge in the same
+            // direction so their vertices match exactly despite rounding.
+            if (index(corners[cornerA].x, corners[cornerA].y, corners[cornerA].z) >
+                index(corners[cornerB].x, corners[cornerB].y, corners[cornerB].z))
+              std::swap(cornerA, cornerB);
             const float valueA = values[cornerA];
             const float valueB = values[cornerB];
             const float difference = valueB - valueA;
@@ -143,7 +148,10 @@ void PortableMarchingCubes::rebuild(
           const glm::vec3 faceNormal =
               glm::cross(trianglePositions[1] - trianglePositions[0],
                          trianglePositions[2] - trianglePositions[0]);
-          if (glm::dot(faceNormal, faceNormal) < kEpsilon)
+          // The squared cross-product measures squared area, not distance.
+          // A fixed 1e-6 cutoff removes valid small triangles and opens holes
+          // in the surface. Keep every triangle with nonzero area.
+          if (glm::dot(faceNormal, faceNormal) == 0.0f)
             continue;
           const glm::vec3 expectedNormal =
               gradientAt((trianglePositions[0] + trianglePositions[1] +
