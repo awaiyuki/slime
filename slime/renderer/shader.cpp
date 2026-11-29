@@ -1,4 +1,5 @@
 #include "shader.h"
+#include <slime/utility/resource_path.h>
 #include <fstream>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
@@ -7,11 +8,14 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <stdexcept>
 
 using namespace slime;
 using namespace std;
 
 Shader::Shader(const char *vertexShaderPath, const char *fragmentShaderPath) {
+  const auto vertexPath = resourcePath(vertexShaderPath);
+  const auto fragmentPath = resourcePath(fragmentShaderPath);
   string vertexShaderSource;
   string fragmentShaderSource;
   ifstream vertexShaderFile;
@@ -21,8 +25,8 @@ Shader::Shader(const char *vertexShaderPath, const char *fragmentShaderPath) {
   fragmentShaderFile.exceptions(ifstream::failbit | ifstream::badbit);
 
   try {
-    vertexShaderFile.open(vertexShaderPath);
-    fragmentShaderFile.open(fragmentShaderPath);
+    vertexShaderFile.open(vertexPath);
+    fragmentShaderFile.open(fragmentPath);
     stringstream vertexShaderStream, fragmentShaderStream;
     vertexShaderStream << vertexShaderFile.rdbuf();
     fragmentShaderStream << fragmentShaderFile.rdbuf();
@@ -31,8 +35,9 @@ Shader::Shader(const char *vertexShaderPath, const char *fragmentShaderPath) {
 
     vertexShaderSource = vertexShaderStream.str();
     fragmentShaderSource = fragmentShaderStream.str();
-  } catch (ifstream::failure e) {
-    cout << "slime: Error: File is not succesfully read." << endl;
+  } catch (const ifstream::failure &) {
+    throw runtime_error("Cannot read shader files: " + vertexPath.string() +
+                        " and " + fragmentPath.string());
   }
   const char *vertShaderRaw = vertexShaderSource.c_str();
   const char *fragShaderRaw = fragmentShaderSource.c_str();

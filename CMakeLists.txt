@@ -93,4 +93,23 @@ if(BUILD_TESTING)
       CXX_STANDARD_REQUIRED ON
   )
   add_test(NAME closed_fluid_surface COMMAND slime_surface_test)
+
+  add_executable(slime_resource_path_test
+      tests/resource_path_test.cpp
+      slime/utility/resource_path.cpp
+  )
+  target_include_directories(slime_resource_path_test PRIVATE ${CMAKE_SOURCE_DIR})
+  set_target_properties(slime_resource_path_test PROPERTIES
+      CXX_STANDARD 17
+      CXX_STANDARD_REQUIRED ON
+  )
+  add_dependencies(slime_resource_path_test slime)
+  add_test(NAME shader_paths_from_repository
+      COMMAND slime_resource_path_test "$<TARGET_FILE_DIR:slime>")
+  set_tests_properties(shader_paths_from_repository PROPERTIES
+      WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  add_test(NAME shader_paths_from_output_directory
+      COMMAND slime_resource_path_test "$<TARGET_FILE_DIR:slime>")
+  set_tests_properties(shader_paths_from_output_directory PROPERTIES
+      WORKING_DIRECTORY "$<TARGET_FILE_DIR:slime>")
 endif()

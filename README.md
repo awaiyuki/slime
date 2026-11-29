@@ -93,17 +93,15 @@ git submodule update --recursive --init
 
 ## Build And Run
 
-Run the executable from its output directory: shaders are loaded relative to
-the current working directory, and CMake copies them to `shaders/` beside the
-executable.
+Shaders are loaded from `shaders/` beside the executable, regardless of the
+current working directory. CMake copies them there during the build.
 
 macOS and Linux (single-configuration generators such as Unix Makefiles or Ninja):
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
-cd build
-./slime
+./build/slime
 ```
 
 Windows (Visual Studio generator):
@@ -111,8 +109,7 @@ Windows (Visual Studio generator):
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
-cd build\Release
-.\slime.exe
+.\build\Release\slime.exe
 ```
 
 ## Controls
